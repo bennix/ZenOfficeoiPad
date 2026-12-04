@@ -1,0 +1,177 @@
+.screenwriting-studio {
+  width: min(1100px, 92vw);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+.screenwriting-studio::backdrop {
+  background: var(--overlay, rgb(0 0 0 / 40%));
+}
+.screenwriting-studio header,
+.screenwriting-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.screenwriting-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.screenwriting-studio fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.screenwriting-studio label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.screenwriting-studio textarea,
+.screenwriting-studio select,
+.screenwriting-studio button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+}
+.screenwriting-studio textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.screenwriting-studio small {
+  overflow-wrap: anywhere;
+}
+.research-steps {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.research-steps li {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+}
+.research-steps li.is-current {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--accent-soft, var(--hover));
+}
+.research-modes {
+  display: flex;
+  gap: 8px;
+}
+.research-modes button[aria-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft, var(--hover));
+}
+.research-hint,
+.research-next p,
+.research-actions-note {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.research-next {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.research-material summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.research-material textarea {
+  width: 100%;
+  margin-top: 8px;
+}
+.research-guide {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+}
+.research-guide li + li {
+  margin-top: 8px;
+}
+.research-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.research-actions-note {
+  margin-right: auto;
+}
+.research-sources {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 140px;
+  overflow: auto;
+  color: var(--text-secondary);
+}
+.research-sources a {
+  color: var(--accent);
+}
+.research-report-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.research-report {
+  min-height: 280px;
+  max-height: 480px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.6;
+}
+.research-report-empty {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.research-report a {
+  color: var(--accent);
+}
+.screenwriting-studio button.research-connect {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  min-height: 34px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--surface);
+}
+.research-report .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+@media (max-width: 700px) {
+  .screenwriting-columns {
+    grid-template-columns: 1fr;
+  }
+}

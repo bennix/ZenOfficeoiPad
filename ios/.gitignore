@@ -1,0 +1,9 @@
+web/dist/
+build/
+*.xcuserstate
+xcuserdata/
+Native/WorkbookEngine/target/
+Native/Frameworks/*.xcframework/
+node_modules/
+.build-tools/
+build-device/

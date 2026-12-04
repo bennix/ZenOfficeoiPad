@@ -1,0 +1,419 @@
+/**
+ * electron-builder configuration (moved out of package.json "build" so the
+ * auto-update feed URL can be injected at build time instead of living in
+ * the repo).
+ *
+ * GENOFFICE_UPDATE_URL — optional override for a private generic update
+ * channel. When omitted, release builds use this public GitHub repository's
+ * Releases feed, so packaged apps can discover updates without private CDN
+ * configuration.
+ *
+ * The default GitHub provider bakes resources/app-update.yml into packaged
+ * apps and generates latest.yml/latest-mac.yml beside the installers. Those
+ * metadata files must be uploaded to the matching GitHub Release.
+ */
+
+const { execFileSync } = require('node:child_process')
+const { existsSync, readFileSync } = require('node:fs')
+const { createHash } = require('node:crypto')
+const { join } = require('node:path')
+
+const updateUrl = process.env.GENOFFICE_UPDATE_URL
+
+// GENOFFICE_MAC_X64=1 — opt into packaging the Intel (x64) dmg/zip alongside
+// arm64. Off by default: Intel packages must only ever ship signed with the
+// company certificate (planned dual-track pipeline), so the current release
+// pipeline stays arm64-only and never produces a personally-signed Intel
+// artifact. The downstream layout (feed archive name, ZenOffice-intel.dmg
+// alias) keys off which dmgs exist, so flipping this flag is the single
+// switch.
+const includeMacX64 = process.env.GENOFFICE_MAC_X64 === '1'
+const windowsSidecar =
+  process.platform === 'win32'
+    ? '../sheets/native/xlsx-engine/target/release/xlsx-sidecar.exe'
+    : '../sheets/native/xlsx-engine/target/x86_64-pc-windows-gnu/release/xlsx-sidecar.exe'
+
+// LICENSES.chromium.html only exists after the Electron binary download —
+// since Electron 42 that no longer happens during `npm ci` (the postinstall
+// script was replaced by the lazy `install-electron` bin), and electron-builder
+// exits 0 on a missing extraResources source, so without this check the
+// installer would silently ship without the Chromium license.
+for (const rel of [
+  '../../node_modules/electron/dist/LICENSES.chromium.html',
+  '../../node_modules/@embedpdf/pdfium/dist/pdfium.wasm',
+  '../pdf/node_modules/harfbuzzjs/hb-subset.wasm',
+  '../pdf/resources/fonts/LiberationSerif-Regular.ttf',
+  ...['Regular', 'Bold', 'Italic', 'BoldItalic'].map(
+    (style) => `../pdf/resources/fonts/NimbusRoman-${style}.otf`,
+  ),
+  '../pdf/resources/fonts/NimbusRoman-LICENSE.txt',
+  '../pdf/resources/fonts/NimbusRoman-COPYING.txt',
+  '../pdf/resources/fonts/NotoSerifSC-Regular.otf',
+]) {
+  if (!existsSync(join(__dirname, rel))) {
+    throw new Error(
+      `electron-builder extraResources source missing: ${rel} (npm hoisting changed?)`,
+    )
+  }
+}
+
+// The module trees are electron-vite outputs produced by build:all; a missing
+// one means that module's build did not run or failed. electron-builder only
+// logs "file source doesn't exist" for an absent extraResources source and
+// still exits 0, so without this the installer launches normally and is simply
+// missing that editor — it surfaces only when a user opens the tab.
+//
+// Runs from the beforePack hook, not at module load: gen-third-party-notices
+// requires this config to read extraResources, and the dist:* scripts run
+// notices before build:all, when the out dirs legitimately don't exist yet.
+// When the mac build packages BOTH arches (GENOFFICE_MAC_X64=1) its
+// extraResources entry is a single path shared by the two packs, so the
+// sidecar there must be a lipo fat binary — a host-arch-only build (the plain
+// `native:build` dev path) would silently ship an arm64 sidecar inside the
+// Intel dmg, where every workbook open fails. Runs from beforePack, dual-arch
+// mac packs only.
+function assertUniversalSidecar() {
+  const sidecar = join(__dirname, '../sheets/native/xlsx-engine/target/release/xlsx-sidecar')
+  if (!existsSync(sidecar)) {
+    throw new Error(
+      `mac extraResources source missing: ${sidecar} (run "npm run native:build:universal -w @genoffice/sheets" first)`,
+    )
+  }
+  const archs = execFileSync('lipo', ['-archs', sidecar], { encoding: 'utf8' }).trim().split(/\s+/)
+  for (const want of ['x86_64', 'arm64']) {
+    if (!archs.includes(want)) {
+      throw new Error(
+        `xlsx-sidecar is [${archs.join(', ')}] but both mac arch packages ship it — ` +
+          'run "npm run native:build:universal -w @genoffice/sheets" before packaging mac',
+      )
+    }
+  }
+}
+
+function assertModuleTreesPresent() {
+  for (const rel of [
+    '../docs/out',
+    '../sheets/out',
+    '../slides/out',
+    '../pdf/out',
+    '../markdown/out',
+  ]) {
+    if (!existsSync(join(__dirname, rel))) {
+      throw new Error(
+        `electron-builder extraResources source missing: ${rel} (run npm run build:all first)`,
+      )
+    }
+  }
+}
+
+function assertOfficeCliPresent(platform) {
+  const assets =
+    platform === 'darwin'
+      ? {
+          'officecli-mac-arm64': 'a05c82e04bd0f283ea309f20e4092d540632438cba8ecbf192e65209f780c372',
+          'officecli-mac-x64': 'd7a63396a76f436c6bc993092c999ee1d37f985eacce2b09a3a3eba37c9baa4f',
+        }
+      : platform === 'win32'
+        ? {
+            'officecli-win-x64.exe':
+              '50a57626ff7c5b11034c23368312cdafbd436cf81eb149c81dc488e027a56e7e',
+          }
+        : {
+            'officecli-linux-x64':
+              'ac57d4d94209c21e34fc133eea2b55670e5f966a9e8e6b68f656b9410db5dbae',
+          }
+  for (const [asset, expected] of Object.entries(assets)) {
+    const path = join(__dirname, 'build/officecli', asset)
+    if (
+      !existsSync(path) ||
+      createHash('sha256').update(readFileSync(path)).digest('hex') !== expected
+    ) {
+      throw new Error(
+        `OfficeCLI ${asset} missing or invalid (run tools/prepare-officecli.mjs before packaging)`,
+      )
+    }
+  }
+}
+
+/** @type {import('electron-builder').Configuration} */
+const config = {
+  appId: 'com.genoffice.app',
+  productName: 'ZenOffice',
+  // Resolved from the installed electron package so dependency bumps can
+  // never leave a stale hard-coded pin behind (packaging would silently ship
+  // the old runtime).
+  electronVersion: require('electron/package.json').version,
+  directories: {
+    output: 'release',
+  },
+  files: ['out/**'],
+  extraResources: [
+    {
+      from: 'build/THIRD-PARTY-NOTICES.txt',
+      to: 'THIRD-PARTY-NOTICES.txt',
+    },
+    {
+      from: '../../node_modules/electron/dist/LICENSES.chromium.html',
+      to: 'LICENSES.chromium.html',
+    },
+    {
+      from: '../docs/out',
+      to: 'modules/docs',
+    },
+    {
+      from: '../sheets/out',
+      to: 'modules/sheets',
+    },
+    {
+      from: '../slides/out',
+      to: 'modules/slides',
+    },
+    {
+      from: '../pdf/out',
+      to: 'modules/pdf',
+    },
+    {
+      from: '../markdown/out',
+      to: 'modules/markdown',
+    },
+    // PDF text editing engines: the bundled main resolves these under
+    // Resources/wasm when node_modules is absent (apps/pdf/src/main/wasm-path.ts)
+    {
+      from: '../../node_modules/@embedpdf/pdfium/dist/pdfium.wasm',
+      to: 'wasm/pdfium.wasm',
+    },
+    {
+      from: '../pdf/node_modules/harfbuzzjs/hb-subset.wasm',
+      to: 'wasm/hb-subset.wasm',
+    },
+    {
+      from: '../pdf/resources/fonts',
+      to: 'fonts',
+    },
+  ],
+  // `mimeType` is read only by the Linux target, where it becomes the
+  // desktop entry's MimeType= list; associations without it are dropped
+  // there. macOS and Windows ignore the field and key off `ext`.
+  fileAssociations: [
+    {
+      ext: 'doc',
+      name: 'Word 97-2003 Document',
+      role: 'Editor',
+      mimeType: 'application/msword',
+    },
+    {
+      ext: 'docx',
+      name: 'Word Document',
+      role: 'Editor',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    },
+    {
+      ext: 'xlsx',
+      name: 'Excel Workbook',
+      role: 'Editor',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    },
+    {
+      ext: 'pptx',
+      name: 'PowerPoint Presentation',
+      role: 'Editor',
+      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    },
+    {
+      ext: 'pdf',
+      name: 'PDF Document',
+      role: 'Editor',
+      mimeType: 'application/pdf',
+    },
+    {
+      ext: 'xls',
+      name: 'Excel 97-2003 Workbook',
+      role: 'Editor',
+      mimeType: 'application/vnd.ms-excel',
+    },
+    {
+      ext: 'csv',
+      name: 'CSV Document',
+      role: 'Editor',
+      mimeType: 'text/csv',
+    },
+    {
+      ext: 'md',
+      name: 'Markdown Document',
+      role: 'Editor',
+      mimeType: 'text/markdown',
+    },
+    {
+      ext: 'markdown',
+      name: 'Markdown Document',
+      role: 'Editor',
+      mimeType: 'text/markdown',
+    },
+  ],
+  npmRebuild: false,
+  mac: {
+    // Two separate arch packages (NOT universal): arm64 keeps the exact
+    // artifact names and update-feed entries it always had, x64 (opt-in via
+    // GENOFFICE_MAC_X64=1, see includeMacX64 above) adds Intel support with
+    // electron-builder's default arch-less names (ZenOffice-<v>.dmg /
+    // ZenOffice-<v>-mac.zip). Both zips land in one latest-mac.yml and
+    // electron-updater picks by process.arch. Dual-arch packs ship the same
+    // lipo fat xlsx-sidecar (see assertUniversalSidecar above).
+    target: [
+      { target: 'dmg', arch: includeMacX64 ? ['arm64', 'x64'] : ['arm64'] },
+      { target: 'zip', arch: includeMacX64 ? ['arm64', 'x64'] : ['arm64'] },
+    ],
+    category: 'public.app-category.productivity',
+    // Non-executable assets are sealed by their containing bundle; signing each
+    // separately creates hundreds of unnecessary timestamp requests.
+    signIgnore: [
+      '\\.(pak|dat|bin|bcmap|asar|wasm|otf|ttf|pfb|woff2?|png|jpe?g|gif|ico|icns|pdf|zip|mp3|mp4|map)$',
+    ],
+    hardenedRuntime: true,
+    gatekeeperAssess: false,
+    entitlements: 'build/entitlements.mac.plist',
+    entitlementsInherit: 'build/entitlements.mac.plist',
+    notarize: true,
+    extendInfo: {
+      NSMicrophoneUsageDescription:
+        'ZenOffice uses the microphone only when you choose to record narration for a presentation.',
+      NSScreenCaptureUsageDescription:
+        'ZenOffice captures the selected window or display when you choose to record a presentation.',
+    },
+    extraResources: [
+      {
+        from: '../sheets/native/xlsx-engine/target/release/xlsx-sidecar',
+        to: 'native/xlsx-sidecar',
+      },
+      { from: 'build/officecli/officecli-mac-arm64', to: 'officecli/officecli-mac-arm64' },
+      { from: 'build/officecli/officecli-mac-x64', to: 'officecli/officecli-mac-x64' },
+    ],
+  },
+  win: {
+    target: [
+      {
+        target: 'nsis',
+        arch: ['x64'],
+      },
+    ],
+    extraResources: [
+      {
+        from: windowsSidecar,
+        to: 'native/xlsx-sidecar.exe',
+      },
+      { from: 'build/officecli/officecli-win-x64.exe', to: 'officecli/officecli-win-x64.exe' },
+    ],
+  },
+  // Unlike win (which cross-compiles the sidecar to an explicit target
+  // triple), linux takes it from cargo's host-native target/release/ — the
+  // same source mac uses. So no `arch` is pinned here: electron-builder
+  // defaults to the build host's architecture, which is the only one the
+  // sidecar was actually built for. Packaging arm64 on an x64 host, or the
+  // reverse, needs a matching `cargo build --target` first.
+  linux: {
+    // AppImage (self-contained, any distro) + deb (apt install, pulls in the
+    // GTK/NSS runtime deps) + rpm (dnf/zypper install on Fedora / RHEL /
+    // openSUSE). Default artifact names are kept on purpose —
+    // ZenOffice-<v>.AppImage / zenoffice_<v>_amd64.deb. The installed Linux
+    // package identity remains `genoffice` so upgrades from older releases work.
+    // README download links and the already-published linux-v0.5.149 release
+    // use them.
+    target: [
+      { target: 'AppImage', arch: ['x64'] },
+      { target: 'deb', arch: ['x64'] },
+      { target: 'rpm', arch: ['x64'] },
+    ],
+    // deb control metadata; values match the manually published 0.5.149 deb
+    // so apt sees the new packages as the same lineage. Homepage comes from
+    // package.json "homepage"; the Package field is pinned in the deb block
+    // below (packageName is a per-target option, rejected here by the schema).
+    maintainer: 'bennix',
+    vendor: 'GenZenMuxAIOffice',
+    category: 'Office',
+    icon: 'build/icon.png',
+    // mac and win name the binary from productName; linux instead derives it
+    // from package.json "name", and "@genoffice/shell" sanitizes to the
+    // invalid "@genofficeshell". Setting it explicitly also makes the
+    // generated genoffice.desktop match the WM_CLASS Electron reports (it
+    // takes that from the executable basename), so the running window links
+    // back to its launcher entry.
+    executableName: 'genoffice',
+    // Electron takes its X11 app_id from package.json "desktopName"
+    // (genoffice.desktop); syncDesktopName makes electron-builder name the
+    // .desktop file and its StartupWMClass from the same value. Without it
+    // StartupWMClass falls back to productName ("ZenOffice"), which does not
+    // match the "genoffice" WM_CLASS the window actually reports — and X11
+    // compares case-sensitively, so the taskbar shows an unlinked window.
+    syncDesktopName: true,
+    extraResources: [
+      {
+        from: '../sheets/native/xlsx-engine/target/release/xlsx-sidecar',
+        to: 'native/xlsx-sidecar',
+      },
+      { from: 'build/officecli/officecli-linux-x64', to: 'officecli/officecli-linux-x64' },
+    ],
+  },
+  // Same "@genoffice/shell" problem as executableName above: the default deb
+  // artifact name derives from package.json "name", and the scope's "/" makes
+  // fpm treat "@genoffice" as a directory. Spell the published name out
+  // (genoffice_<version>_amd64.deb, matching the linux-v0.5.149 release).
+  // packageName pins the control Package field to the same value the 0.5.149
+  // deb shipped with — apt treats a different Package name as an unrelated
+  // install, breaking upgrades. Without it, fpm receives productName
+  // "ZenOffice" and only happens to downcase it to the right value.
+  deb: {
+    artifactName: 'zenoffice_${version}_${arch}.deb',
+    packageName: 'genoffice',
+  },
+  // Same "@genoffice/shell" naming problem as deb: spell the artifact name
+  // out (${arch} expands to the rpm arch string, x86_64) and pin the rpm
+  // Package name so dnf/zypper treat successive releases as upgrades of the
+  // same package. Like deb, rpm installs run no in-app updater — users
+  // upgrade with `dnf install ./<new>.rpm`. Packaging needs rpmbuild on the
+  // build host (the `rpm` apt package on Ubuntu; CI installs it).
+  //
+  // publish: null (explicit) keeps the rpm out of the electron-updater feed
+  // and off the CDN entirely: the rpm is a GitHub-Release download only, so
+  // latest-linux.yml keeps listing exactly what the CDN pipeline uploads
+  // (AppImage + deb) and the promote workflow needs no rpm alias.
+  rpm: {
+    artifactName: 'zenoffice-${version}.${arch}.rpm',
+    packageName: 'genoffice',
+    publish: null,
+  },
+  nsis: {
+    artifactName: 'ZenOfficeSetup-${version}-${arch}.${ext}',
+    oneClick: false,
+    allowToChangeInstallationDirectory: true,
+  },
+  beforePack: async (context) => {
+    assertModuleTreesPresent()
+    assertOfficeCliPresent(context.electronPlatformName)
+    if (context.electronPlatformName === 'darwin' && includeMacX64) assertUniversalSidecar()
+  },
+  dmg: {
+    sign: true,
+  },
+  afterAllArtifactBuild: 'build/notarize-dmg.js',
+}
+
+if (updateUrl) {
+  config.publish = [
+    {
+      provider: 'generic',
+      url: updateUrl.replace(/\/+$/, ''),
+      channel: 'latest',
+    },
+  ]
+} else {
+  config.publish = [
+    {
+      provider: 'github',
+      owner: 'bennix',
+      repo: 'GenZenMuxAIOffice',
+      releaseType: 'release',
+    },
+  ]
+}
+
+module.exports = config

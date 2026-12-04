@@ -1,0 +1,545 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		024FC79AAEE29422B399CCDA /* SecureSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 080A26FF60953AB9E203CE06 /* SecureSettings.swift */; };
+		0B8957F3DFBE98029C79350B /* PrintRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53CD0FCE8C86D430874290C8 /* PrintRendererTests.swift */; };
+		19A04F8A189AE07E6C594340 /* SlideRoundtripTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63196CA74AE09FB10B153709 /* SlideRoundtripTests.swift */; };
+		28AC4688CD7D71FE2BBB4049 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB60D221A67A4B76356D8B99 /* AppDelegate.swift */; };
+		2CE35530678567A728A4EC1E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7762E6A024F652365C6DFF9C /* Assets.xcassets */; };
+		354496DAE4515BEC6FA24AA1 /* DocumentStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9F807425A1AB67827767A5 /* DocumentStoreTests.swift */; };
+		37EFDC038539D93AC8AA2147 /* dist in Resources */ = {isa = PBXBuildFile; fileRef = 5D94562107B9BEF4CCF511F3 /* dist */; };
+		3EFC321382E7252E49553D0C /* DropImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153E205706D11A229EA108EA /* DropImporter.swift */; };
+		4588928E670784CE2CB6696E /* LocalMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = E69A2DD943D1E6595E1CB389 /* LocalMemory.swift */; };
+		49BBD9EC3E355F3840B63BDC /* WorkbookEngine.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 835FC7EEBD51319CDE8E0188 /* WorkbookEngine.xcframework */; };
+		5BBD3F268CB25FE7B9B73AD3 /* NetworkClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10F68E3745682B62887C9CBA /* NetworkClient.swift */; };
+		6AF30D0B0BD7DE66536582BA /* DocumentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DCBD807681DC3A8921BEB37 /* DocumentStore.swift */; };
+		6E241CC9D8F2A1C8BFDB4E8E /* WorkbookEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B725C5AE1343B320C42FC569 /* WorkbookEngine.swift */; };
+		7BBAC03209DF7047C0A5D1BF /* LiveAIProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = F391629C22C4F613BFF41924 /* LiveAIProbe.swift */; };
+		81A99172BFFAFBF81E8EEEB0 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5077D31A4AEBC501C6C3C344 /* SceneDelegate.swift */; };
+		81A9AAF33DC3FF98F925CBC1 /* DropImporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FACCA0AA128BC7973A57435 /* DropImporterTests.swift */; };
+		8454B72B120B325937FD5A5F /* FileBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDAA8BD7878C23913A4FF8D2 /* FileBrowser.swift */; };
+		846844B15B4908694F621AD1 /* WebEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF1792B6E31F908C335BAA7D /* WebEditorTests.swift */; };
+		90CEE243465CBF74D1AA07D8 /* AssetHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23D60E29ACF174DF0A62863 /* AssetHandler.swift */; };
+		977614CF8EB3C45F4D5E152F /* PrintRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2370788977FF58505ED2A19 /* PrintRenderer.swift */; };
+		99F69F734D6EF8D383113711 /* WorkspaceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9205E8674361311651C9F8 /* WorkspaceUITests.swift */; };
+		B0D2CDFA8E58F879965E7EE2 /* 15-mixed-content.docx in Resources */ = {isa = PBXBuildFile; fileRef = 578DF1E21632FA8F663AD996 /* 15-mixed-content.docx */; };
+		CA75735EE8D5BE4DDC656890 /* WorkbookRoundtripTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5666DA1DF007857625A99C4B /* WorkbookRoundtripTests.swift */; };
+		CFD06ECDB03DF461A28B822C /* WorkspaceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4C36C07238739CD19736D6 /* WorkspaceController.swift */; };
+		D503816BA7960D3B16385D99 /* NativeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156E37DAAC4476BD0BBA6B19 /* NativeBridge.swift */; };
+		D85FA5BC3479235D6446810F /* AIStreamingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE86542D8C827FA185D7D746 /* AIStreamingTests.swift */; };
+		F0C03D4C1746E7AEA2C9A9D6 /* PdfSaveRoundtripTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B360283AF3D4564DF079FCEE /* PdfSaveRoundtripTests.swift */; };
+		F49856BF52CF080C5E0611EB /* AISettingsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CB7D62CF40844FC51EF476E /* AISettingsController.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6813E14824491F3FEC9BAFA0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B8CCBA38BF97DD648DCA21E0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6B1044D00D1D80A41FB06146;
+			remoteInfo = "ZenOffice-iPad";
+		};
+		AC06A7713AB4B8B24FF0CD9F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B8CCBA38BF97DD648DCA21E0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6B1044D00D1D80A41FB06146;
+			remoteInfo = "ZenOffice-iPad";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		080A26FF60953AB9E203CE06 /* SecureSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureSettings.swift; sourceTree = "<group>"; };
+		0AFC76FDE686E7A9E13D9EB6 /* ZenOffice-iPadUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = "ZenOffice-iPadUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0DCBD807681DC3A8921BEB37 /* DocumentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStore.swift; sourceTree = "<group>"; };
+		0E4C36C07238739CD19736D6 /* WorkspaceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceController.swift; sourceTree = "<group>"; };
+		10F68E3745682B62887C9CBA /* NetworkClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkClient.swift; sourceTree = "<group>"; };
+		153E205706D11A229EA108EA /* DropImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropImporter.swift; sourceTree = "<group>"; };
+		156E37DAAC4476BD0BBA6B19 /* NativeBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeBridge.swift; sourceTree = "<group>"; };
+		2CB7D62CF40844FC51EF476E /* AISettingsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AISettingsController.swift; sourceTree = "<group>"; };
+		3E9F807425A1AB67827767A5 /* DocumentStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStoreTests.swift; sourceTree = "<group>"; };
+		5077D31A4AEBC501C6C3C344 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		53CD0FCE8C86D430874290C8 /* PrintRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintRendererTests.swift; sourceTree = "<group>"; };
+		5666DA1DF007857625A99C4B /* WorkbookRoundtripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkbookRoundtripTests.swift; sourceTree = "<group>"; };
+		578DF1E21632FA8F663AD996 /* 15-mixed-content.docx */ = {isa = PBXFileReference; path = "15-mixed-content.docx"; sourceTree = "<group>"; };
+		5D94562107B9BEF4CCF511F3 /* dist */ = {isa = PBXFileReference; lastKnownFileType = folder; name = dist; path = web/dist; sourceTree = SOURCE_ROOT; };
+		63196CA74AE09FB10B153709 /* SlideRoundtripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideRoundtripTests.swift; sourceTree = "<group>"; };
+		7762E6A024F652365C6DFF9C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7D9205E8674361311651C9F8 /* WorkspaceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceUITests.swift; sourceTree = "<group>"; };
+		835FC7EEBD51319CDE8E0188 /* WorkbookEngine.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = WorkbookEngine.xcframework; path = Native/Frameworks/WorkbookEngine.xcframework; sourceTree = "<group>"; };
+		9FACCA0AA128BC7973A57435 /* DropImporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropImporterTests.swift; sourceTree = "<group>"; };
+		AE86542D8C827FA185D7D746 /* AIStreamingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIStreamingTests.swift; sourceTree = "<group>"; };
+		B360283AF3D4564DF079FCEE /* PdfSaveRoundtripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfSaveRoundtripTests.swift; sourceTree = "<group>"; };
+		B725C5AE1343B320C42FC569 /* WorkbookEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkbookEngine.swift; sourceTree = "<group>"; };
+		BF1069AAA0CC88DFFF3220A7 /* ZenOffice-iPadTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = "ZenOffice-iPadTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BF1792B6E31F908C335BAA7D /* WebEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebEditorTests.swift; sourceTree = "<group>"; };
+		CB60D221A67A4B76356D8B99 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		D2370788977FF58505ED2A19 /* PrintRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintRenderer.swift; sourceTree = "<group>"; };
+		D23D60E29ACF174DF0A62863 /* AssetHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetHandler.swift; sourceTree = "<group>"; };
+		DDAA8BD7878C23913A4FF8D2 /* FileBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileBrowser.swift; sourceTree = "<group>"; };
+		E04635DCEC3F6F5576956E10 /* ZenOffice-iPad.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "ZenOffice-iPad.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E69A2DD943D1E6595E1CB389 /* LocalMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMemory.swift; sourceTree = "<group>"; };
+		F391629C22C4F613BFF41924 /* LiveAIProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveAIProbe.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		614F5C1665DCF56AEB306E80 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				49BBD9EC3E355F3840B63BDC /* WorkbookEngine.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3C8327C3B26504780F764302 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				835FC7EEBD51319CDE8E0188 /* WorkbookEngine.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		7CDAF174C15F6155D6D5F58B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E04635DCEC3F6F5576956E10 /* ZenOffice-iPad.app */,
+				BF1069AAA0CC88DFFF3220A7 /* ZenOffice-iPadTests.xctest */,
+				0AFC76FDE686E7A9E13D9EB6 /* ZenOffice-iPadUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8513F878C6DDDFF4FA6E0516 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				7D9205E8674361311651C9F8 /* WorkspaceUITests.swift */,
+			);
+			name = UI;
+			path = tests/UI;
+			sourceTree = "<group>";
+		};
+		98D25FC1DA71F627FD920DD4 = {
+			isa = PBXGroup;
+			children = (
+				5D94562107B9BEF4CCF511F3 /* dist */,
+				9DECE7460081AEDA6B1E0B96 /* docx */,
+				EC67D17A8D7219E51EEDAB61 /* Native */,
+				8513F878C6DDDFF4FA6E0516 /* UI */,
+				A9E1268B9B8D275D5EC7E23F /* ZenOffice */,
+				3C8327C3B26504780F764302 /* Frameworks */,
+				7CDAF174C15F6155D6D5F58B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		9DECE7460081AEDA6B1E0B96 /* docx */ = {
+			isa = PBXGroup;
+			children = (
+				578DF1E21632FA8F663AD996 /* 15-mixed-content.docx */,
+			);
+			name = docx;
+			path = "../apps/docs/tests/pagination-corpus/docx";
+			sourceTree = "<group>";
+		};
+		A9E1268B9B8D275D5EC7E23F /* ZenOffice */ = {
+			isa = PBXGroup;
+			children = (
+				2CB7D62CF40844FC51EF476E /* AISettingsController.swift */,
+				CB60D221A67A4B76356D8B99 /* AppDelegate.swift */,
+				D23D60E29ACF174DF0A62863 /* AssetHandler.swift */,
+				7762E6A024F652365C6DFF9C /* Assets.xcassets */,
+				0DCBD807681DC3A8921BEB37 /* DocumentStore.swift */,
+				153E205706D11A229EA108EA /* DropImporter.swift */,
+				DDAA8BD7878C23913A4FF8D2 /* FileBrowser.swift */,
+				F391629C22C4F613BFF41924 /* LiveAIProbe.swift */,
+				E69A2DD943D1E6595E1CB389 /* LocalMemory.swift */,
+				156E37DAAC4476BD0BBA6B19 /* NativeBridge.swift */,
+				10F68E3745682B62887C9CBA /* NetworkClient.swift */,
+				D2370788977FF58505ED2A19 /* PrintRenderer.swift */,
+				5077D31A4AEBC501C6C3C344 /* SceneDelegate.swift */,
+				080A26FF60953AB9E203CE06 /* SecureSettings.swift */,
+				B725C5AE1343B320C42FC569 /* WorkbookEngine.swift */,
+				0E4C36C07238739CD19736D6 /* WorkspaceController.swift */,
+			);
+			name = ZenOffice;
+			path = Native/ZenOffice;
+			sourceTree = "<group>";
+		};
+		EC67D17A8D7219E51EEDAB61 /* Native */ = {
+			isa = PBXGroup;
+			children = (
+				AE86542D8C827FA185D7D746 /* AIStreamingTests.swift */,
+				3E9F807425A1AB67827767A5 /* DocumentStoreTests.swift */,
+				9FACCA0AA128BC7973A57435 /* DropImporterTests.swift */,
+				B360283AF3D4564DF079FCEE /* PdfSaveRoundtripTests.swift */,
+				53CD0FCE8C86D430874290C8 /* PrintRendererTests.swift */,
+				63196CA74AE09FB10B153709 /* SlideRoundtripTests.swift */,
+				BF1792B6E31F908C335BAA7D /* WebEditorTests.swift */,
+				5666DA1DF007857625A99C4B /* WorkbookRoundtripTests.swift */,
+			);
+			name = Native;
+			path = tests/Native;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		510233A61BC5D1E71CAB168A /* ZenOffice-iPadUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 125C8DF76C08650926789683 /* Build configuration list for PBXNativeTarget "ZenOffice-iPadUITests" */;
+			buildPhases = (
+				1279183C7AEDF2FEAD74379B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				599B6111B0888213E728D6E9 /* PBXTargetDependency */,
+			);
+			name = "ZenOffice-iPadUITests";
+			packageProductDependencies = (
+			);
+			productName = "ZenOffice-iPadUITests";
+			productReference = 0AFC76FDE686E7A9E13D9EB6 /* ZenOffice-iPadUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		6B1044D00D1D80A41FB06146 /* ZenOffice-iPad */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FB8191CF94B210E88E2C29AC /* Build configuration list for PBXNativeTarget "ZenOffice-iPad" */;
+			buildPhases = (
+				BE3F4F8999B7726CB64F39E5 /* Sources */,
+				955B0E9057B9DD8FE72BDE6E /* Resources */,
+				614F5C1665DCF56AEB306E80 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "ZenOffice-iPad";
+			packageProductDependencies = (
+			);
+			productName = "ZenOffice-iPad";
+			productReference = E04635DCEC3F6F5576956E10 /* ZenOffice-iPad.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6C3C2479FA58CB957981E0BD /* ZenOffice-iPadTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC3A62B362817C5A8DA2FB9F /* Build configuration list for PBXNativeTarget "ZenOffice-iPadTests" */;
+			buildPhases = (
+				652F6D50491A093CD75995C3 /* Sources */,
+				B0251578810833A2D7B188DC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F6ABFAC1D3F19B818EB3019B /* PBXTargetDependency */,
+			);
+			name = "ZenOffice-iPadTests";
+			packageProductDependencies = (
+			);
+			productName = "ZenOffice-iPadTests";
+			productReference = BF1069AAA0CC88DFFF3220A7 /* ZenOffice-iPadTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B8CCBA38BF97DD648DCA21E0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					510233A61BC5D1E71CAB168A = {
+						DevelopmentTeam = 5N66S29EK2;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 6B1044D00D1D80A41FB06146;
+					};
+					6B1044D00D1D80A41FB06146 = {
+						DevelopmentTeam = 5N66S29EK2;
+						ProvisioningStyle = Automatic;
+					};
+					6C3C2479FA58CB957981E0BD = {
+						DevelopmentTeam = 5N66S29EK2;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = FFB8A4022EFF462139DB7C50 /* Build configuration list for PBXProject "ZenOffice-iPad" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 98D25FC1DA71F627FD920DD4;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7CDAF174C15F6155D6D5F58B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6B1044D00D1D80A41FB06146 /* ZenOffice-iPad */,
+				6C3C2479FA58CB957981E0BD /* ZenOffice-iPadTests */,
+				510233A61BC5D1E71CAB168A /* ZenOffice-iPadUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		955B0E9057B9DD8FE72BDE6E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2CE35530678567A728A4EC1E /* Assets.xcassets in Resources */,
+				37EFDC038539D93AC8AA2147 /* dist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0251578810833A2D7B188DC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0D2CDFA8E58F879965E7EE2 /* 15-mixed-content.docx in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1279183C7AEDF2FEAD74379B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				99F69F734D6EF8D383113711 /* WorkspaceUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		652F6D50491A093CD75995C3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D85FA5BC3479235D6446810F /* AIStreamingTests.swift in Sources */,
+				354496DAE4515BEC6FA24AA1 /* DocumentStoreTests.swift in Sources */,
+				81A9AAF33DC3FF98F925CBC1 /* DropImporterTests.swift in Sources */,
+				F0C03D4C1746E7AEA2C9A9D6 /* PdfSaveRoundtripTests.swift in Sources */,
+				0B8957F3DFBE98029C79350B /* PrintRendererTests.swift in Sources */,
+				19A04F8A189AE07E6C594340 /* SlideRoundtripTests.swift in Sources */,
+				846844B15B4908694F621AD1 /* WebEditorTests.swift in Sources */,
+				CA75735EE8D5BE4DDC656890 /* WorkbookRoundtripTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE3F4F8999B7726CB64F39E5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F49856BF52CF080C5E0611EB /* AISettingsController.swift in Sources */,
+				28AC4688CD7D71FE2BBB4049 /* AppDelegate.swift in Sources */,
+				90CEE243465CBF74D1AA07D8 /* AssetHandler.swift in Sources */,
+				6AF30D0B0BD7DE66536582BA /* DocumentStore.swift in Sources */,
+				3EFC321382E7252E49553D0C /* DropImporter.swift in Sources */,
+				8454B72B120B325937FD5A5F /* FileBrowser.swift in Sources */,
+				7BBAC03209DF7047C0A5D1BF /* LiveAIProbe.swift in Sources */,
+				4588928E670784CE2CB6696E /* LocalMemory.swift in Sources */,
+				D503816BA7960D3B16385D99 /* NativeBridge.swift in Sources */,
+				5BBD3F268CB25FE7B9B73AD3 /* NetworkClient.swift in Sources */,
+				977614CF8EB3C45F4D5E152F /* PrintRenderer.swift in Sources */,
+				81A99172BFFAFBF81E8EEEB0 /* SceneDelegate.swift in Sources */,
+				024FC79AAEE29422B399CCDA /* SecureSettings.swift in Sources */,
+				6E241CC9D8F2A1C8BFDB4E8E /* WorkbookEngine.swift in Sources */,
+				CFD06ECDB03DF461A28B822C /* WorkspaceController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		599B6111B0888213E728D6E9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6B1044D00D1D80A41FB06146 /* ZenOffice-iPad */;
+			targetProxy = AC06A7713AB4B8B24FF0CD9F /* PBXContainerItemProxy */;
+		};
+		F6ABFAC1D3F19B818EB3019B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6B1044D00D1D80A41FB06146 /* ZenOffice-iPad */;
+			targetProxy = 6813E14824491F3FEC9BAFA0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		05DAD367FA1D8F9F63700CF7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.genoffice.ipad.tests;
+				PRODUCT_MODULE_NAME = ZenOfficeiPadTests;
+				PRODUCT_NAME = ZenOfficeiPadTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZenOffice.app/ZenOffice";
+			};
+			name = Release;
+		};
+		3BBB29491A7F46698A337CAE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = 5N66S29EK2;
+				ENABLE_TESTABILITY = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(BUILT_PRODUCTS_DIR)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		89B7E7D328786337C606AE44 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "自动化测试工具";
+				PRODUCT_BUNDLE_IDENTIFIER = com.genoffice.ipad.uitests;
+				PRODUCT_MODULE_NAME = ZenOfficeiPadUITests;
+				PRODUCT_NAME = ZenOfficeiPadUITests;
+				TEST_TARGET_NAME = "ZenOffice-iPad";
+			};
+			name = Debug;
+		};
+		A3ADAFCD48FF38639FE7E1C7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Native/ZenOffice.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Native/Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Native/Info.plist;
+				MARKETING_VERSION = 0.6.109;
+				OTHER_LDFLAGS = "$(inherited) -lc++ -liconv -lz";
+				PRODUCT_BUNDLE_IDENTIFIER = com.genoffice.ipad;
+				PRODUCT_MODULE_NAME = ZenOfficeiPad;
+				PRODUCT_NAME = ZenOffice;
+			};
+			name = Debug;
+		};
+		B57EAE2EC7B9F6FE50EC67E8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.genoffice.ipad.tests;
+				PRODUCT_MODULE_NAME = ZenOfficeiPadTests;
+				PRODUCT_NAME = ZenOfficeiPadTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZenOffice.app/ZenOffice";
+			};
+			name = Debug;
+		};
+		C406DEC6AFAAA763D42FA1EE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = 5N66S29EK2;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(BUILT_PRODUCTS_DIR)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		C5281523515938A53384FAD2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "自动化测试工具";
+				PRODUCT_BUNDLE_IDENTIFIER = com.genoffice.ipad.uitests;
+				PRODUCT_MODULE_NAME = ZenOfficeiPadUITests;
+				PRODUCT_NAME = ZenOfficeiPadUITests;
+				TEST_TARGET_NAME = "ZenOffice-iPad";
+			};
+			name = Release;
+		};
+		E0F76034E0F46CC4AB0753CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Native/ZenOffice.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Native/Frameworks\"",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Native/Info.plist;
+				MARKETING_VERSION = 0.6.109;
+				OTHER_LDFLAGS = "$(inherited) -lc++ -liconv -lz";
+				PRODUCT_BUNDLE_IDENTIFIER = com.genoffice.ipad;
+				PRODUCT_MODULE_NAME = ZenOfficeiPad;
+				PRODUCT_NAME = ZenOffice;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		125C8DF76C08650926789683 /* Build configuration list for PBXNativeTarget "ZenOffice-iPadUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89B7E7D328786337C606AE44 /* Debug */,
+				C5281523515938A53384FAD2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BC3A62B362817C5A8DA2FB9F /* Build configuration list for PBXNativeTarget "ZenOffice-iPadTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B57EAE2EC7B9F6FE50EC67E8 /* Debug */,
+				05DAD367FA1D8F9F63700CF7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FB8191CF94B210E88E2C29AC /* Build configuration list for PBXNativeTarget "ZenOffice-iPad" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A3ADAFCD48FF38639FE7E1C7 /* Debug */,
+				E0F76034E0F46CC4AB0753CD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FFB8A4022EFF462139DB7C50 /* Build configuration list for PBXProject "ZenOffice-iPad" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3BBB29491A7F46698A337CAE /* Debug */,
+				C406DEC6AFAAA763D42FA1EE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B8CCBA38BF97DD648DCA21E0 /* Project object */;
+}

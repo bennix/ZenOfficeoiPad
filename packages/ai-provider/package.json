@@ -1,0 +1,28 @@
+{
+  "name": "@genoffice/ai-provider",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-provider LLM streaming + one-shot chat client (Claude/Gemini/DeepSeek/OpenAI/custom), shared by AI Docs and future apps (Excel / PPT)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./screenwriting": "./src/screenwriting.ts",
+    "./deep-research": "./src/deep-research.ts",
+    "./supervisor": "./src/supervisor.ts",
+    "./research-skill": "./src/research-skill.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@genoffice/agent-core": "*",
+    "@genoffice/i18n": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0"
+  }
+}

@@ -1,0 +1,135 @@
+.less-ai-tone-studio {
+  text-align: left;
+}
+.less-ai-tone-studio .tone-academic-guide {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.less-ai-tone-studio legend {
+  font-weight: 600;
+}
+.less-ai-tone-studio .tone-stream,
+.less-ai-tone-studio pre {
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow: auto;
+  font: inherit;
+}
+.less-ai-tone-studio .tone-stream {
+  max-height: 240px;
+  margin: 12px 0 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+.less-ai-tone-studio .tone-report {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.less-ai-tone-studio .tone-report ul {
+  max-height: 220px;
+  overflow: auto;
+  padding-left: 20px;
+}
+.less-ai-tone-studio .tone-change {
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.less-ai-tone-studio .tone-change ins {
+  text-decoration: none;
+  border-left: 3px solid var(--accent);
+  padding-left: 8px;
+}
+.ribbon-tabs .tone-quick-entry {
+  flex-shrink: 0;
+  margin: 0 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.ribbon-tabs .tone-quick-entry:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.screenwriting-studio.less-ai-tone-studio {
+  width: min(760px, 92vw);
+  padding: 24px;
+}
+.tone-steps {
+  display: flex;
+  gap: 18px;
+  padding: 14px 0 22px;
+  color: var(--text-secondary, var(--text));
+}
+.tone-steps [aria-current='step'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.tone-template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tone-template-grid button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 6px;
+  padding: 16px;
+  cursor: pointer;
+}
+.tone-template-grid button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tone-template-grid span {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.tone-wizard-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+.less-ai-tone-studio details {
+  margin: 10px 0;
+}
+.less-ai-tone-studio summary {
+  cursor: pointer;
+}
+.less-ai-tone-studio .tone-about {
+  font-size: 12px;
+  margin-top: 20px;
+}
+.less-ai-tone-studio .screenwriting-actions {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+@media (max-width: 560px) {
+  .tone-template-grid {
+    grid-template-columns: 1fr;
+  }
+  .tone-steps {
+    gap: 8px;
+    font-size: 12px;
+  }
+}

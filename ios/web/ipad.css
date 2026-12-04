@@ -1,0 +1,147 @@
+:root { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+html, body, #root { width: 100%; height: 100%; overscroll-behavior: none; }
+html, body { overflow: hidden; }
+body { margin: 0; }
+.app, .app-main, .app-content, .workspace, .editor-area { min-width: 0; }
+.ribbon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%; max-width: 100%; min-width: 0;
+  overflow: visible !important;
+  -webkit-app-region: no-drag;
+}
+.ribbon-tabs, .ribbon-body {
+  box-sizing: border-box;
+  width: 100%; max-width: 100%; min-width: 0;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pinch-zoom;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin !important;
+  scrollbar-color: #abb3bd transparent;
+  -webkit-app-region: no-drag;
+}
+.ribbon-tabs { min-height: 44px; padding-inline: 8px !important; }
+.ribbon-body { height: 98px !important; padding: 8px 36px 8px 10px !important; }
+[data-ipad-module='markdown'] .ribbon-body { height: 64px !important; }
+.ribbon-tabs > *, .ribbon-body > *, .ribbon-group, .rb-group { flex-shrink: 0 !important; }
+.ribbon-body > .table-ribbon-body { min-width: max-content; }
+.ribbon-body::-webkit-scrollbar, .ribbon-tabs::-webkit-scrollbar { display: block !important; height: 4px; }
+.ribbon-body::-webkit-scrollbar-thumb, .ribbon-tabs::-webkit-scrollbar-thumb { background: #abb3bd; border-radius: 2px; }
+.ipad-ribbon-scroll {
+  position: absolute; z-index: 35; width: 32px; height: 44px;
+  border: 1px solid var(--border, #d8dce1); border-radius: 9px;
+  background: var(--surface, #fff); color: var(--text-primary, #172b4d);
+  box-shadow: 0 2px 8px #0002; font: 30px/1 system-ui;
+  padding: 0; touch-action: manipulation;
+}
+.ipad-ribbon-scroll[hidden] { display: none; }
+.ipad-ribbon-scroll-left { left: 2px; }
+.ipad-ribbon-scroll-right { right: 2px; }
+button, select { min-height: 36px; }
+input, textarea { font-size: max(16px, 1em); }
+.rb-big, .ai-entry, .tone-quick-entry, .ribbon-tab { min-width: 44px; min-height: 44px; }
+.rb-caret { min-width: 24px; min-height: 36px; }
+.rb-icon, .rb-btn { min-width: 34px; min-height: 34px; }
+.modal-backdrop { box-sizing: border-box; padding: 12px; }
+.modal, [role='dialog'] { box-sizing: border-box; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.file-menu button, .rb-menu button, .layout-menu button, .equation-gallery button { min-height: 40px; }
+.ai-panel { min-width: 260px !important; max-width: min(360px, 34vw) !important; }
+@media print {
+  .ipad-ribbon-scroll { display: none !important; }
+}
+@media (orientation: portrait) {
+  body::after { content: '请将 iPad 转为横屏后继续操作'; display: grid; place-items: center; position: fixed; inset: 0; z-index: 2147483647; background: #f7f8fa; color: #172b4d; font: 24px system-ui; pointer-events: auto; }
+}
+
+.pdf-ai-region-selecting .pdf-page {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+.pdf-ai-region-hint button {
+  pointer-events: auto;
+  min-height: 44px;
+  margin-inline-start: 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.ipad-ai-progress {
+  position: fixed; top: max(6px, env(safe-area-inset-top)); right: 12px;
+  z-index: 2147483647; display: flex; align-items: center; gap: 12px;
+  padding: 0 8px 0 14px; border-radius: 10px; background: #253242;
+  color: white; font: 14px -apple-system, sans-serif; font-variant-numeric: tabular-nums;
+}
+.ipad-ai-progress button {
+  min-height: 44px; border: 0; background: transparent; color: white;
+  font: inherit; font-weight: 600; text-decoration: underline;
+}
+.ipad-ppt-stop { min-height:44px; margin-inline-start:8px; padding-inline:12px; border:1px solid currentColor; border-radius:8px; background:transparent; color:inherit; }
+
+/* Keep the questionnaire controls reachable inside the iPad's landscape dock. */
+.ai-panel:has(.ai-clarify-card) .ai-chat { min-height: 0; }
+.ai-panel .ai-composer:has(.ai-clarify-card) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.ai-panel .ai-clarify-card { min-height: 0; display: flex; flex-direction: column; }
+.ai-panel .ai-clarify-q { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ai-panel .ai-clarify-head, .ai-panel .ai-clarify-actions { flex: none; }
+.ai-panel .ai-clarify-actions button { min-height: 44px; }
+
+.md-mermaid-dialog .md-modal-actions {
+  position: sticky; bottom: 0; z-index: 1;
+  padding: 6px 0; background: var(--surface, white);
+}
+.md-mermaid-dialog .md-modal-actions button { min-height: 44px; }
+
+.ipad-element-picker { max-width: 140px; min-height: 44px; font: inherit; color: inherit; }
+
+[data-ipad-module='docs'] .doc-img-wrap { -webkit-touch-callout: none; }
+[data-ipad-module='docs'] .img-resize-handle { touch-action: none; }
+[data-ipad-module='docs'] .img-resize-handle::after {
+  content: ''; position: absolute; inset: -17px; border-radius: 50%;
+}
+
+.ipad-picture-controls button {
+  position: fixed; z-index: 1000; width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center; touch-action: none; user-select: none;
+  border: 2px solid white; border-radius: 50%; color: white; background: #145db5;
+  font: bold 24px system-ui; box-shadow: 0 1px 5px #0005;
+}
+[data-ipad-module='docs'] .ProseMirror-selectednode .doc-img-wrap { touch-action: none; }
+@media print { .ipad-picture-controls { display: none; } }
+
+:is([data-ipad-module='docs'], [data-ipad-module='markdown']) .editor-scroll [contenteditable='true'] {
+  caret-color: #1671df;
+}
+.ipad-editor-caret {
+  position: fixed; z-index: 32; width: 2px; background: #1671df;
+  border-radius: 1px; pointer-events: none; box-shadow: 0 0 0 .5px white;
+}
+@media print { .ipad-editor-caret { display: none; } }
+
+.ipad-picture-drag-source { visibility: hidden !important; }
+.ipad-picture-drag-outline { position: fixed; z-index: 999; box-sizing: border-box;
+  border: 2px solid #1671df; background: rgb(22 113 223 / 9%); pointer-events: none; }
+[data-ipad-module='docs'] .doc-img-wrap img { -webkit-user-drag: none; }
+
+.ipad-shape-selection { position: fixed; inset: 10% auto auto 50%; transform: translateX(-50%);
+  z-index: 1200; max-height: 75vh; overflow: auto; border-radius: 12px; padding: 16px; }
+.ipad-shape-selection label { display:flex; gap:10px; align-items:center; min-height:44px; }
+[data-ipad-module='docs'] .ProseMirror-selectednode :is(.doc-textbox,.doc-shape-frame) { touch-action:none; }
+
+.ipad-shape-picked :is(.doc-textbox,.doc-shape-frame) { outline: 3px solid #1671df; }
+.ipad-shape-selection { inset: 15% 12px auto auto; transform:none; margin:0; }
+
+.ipad-selecting-shapes .ipad-picture-controls { display:none; }
+.ipad-selecting-shapes .doc-shape-frame, .ipad-selecting-shapes .doc-textbox { touch-action:pan-y; }
+.ipad-shape-options { max-height:40vh; overflow:auto; }
+.ipad-shape-actions { display:flex; gap:8px; }
+.ipad-shape-actions button { min-height:44px; }
+
+.doc-content-editing .doc-textbox-editor > .doc-textbox-para-empty {
+  height:auto; min-height:1em; line-height:normal;
+}
+.doc-textbox-editor { width:100%; }
