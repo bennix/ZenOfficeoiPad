@@ -221,6 +221,49 @@ final class WebEditorTests: XCTestCase {
         XCTAssertEqual(actual as? [String],urls)
     }
 
+    @MainActor func testWordLayoutReadingAndInspection() async throws {
+        let host = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).compactMap { $0.rootViewController as? WorkspaceController }.first)
+        let fixture = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "15-mixed-content", withExtension: "docx"))
+        let data = try Data(contentsOf: fixture)
+        let file = host.store.unique("混排阅读验证.docx")
+        _ = try host.store.write(file.path, data: data)
+        defer { try? FileManager.default.removeItem(at: file) }
+        host.newSession("docs", path: file.path)
+        let web = try XCTUnwrap(host.active).webView
+        var status = ""
+        for _ in 0..<150 {
+            status = (try? await web.evaluateJavaScript("document.querySelector('.word-layout-reader output')?.textContent || ''")) as? String ?? ""
+            if status.contains("/ 4") || status.contains("失败") { break }
+            try await Task.sleep(nanoseconds: 200_000_000)
+        }
+        XCTAssertTrue(status.contains("/ 4"), status)
+        let assets = try XCTUnwrap(Bundle.main.resourceURL).appendingPathComponent("dist/modules/docs/assets")
+        let inspector = try XCTUnwrap(FileManager.default.contentsOfDirectory(atPath: assets.path).first { $0.hasPrefix("inspect-") && $0.hasSuffix(".js") })
+        let result = try await web.callAsyncJavaScript("""
+            const {inspectWordLayout} = await import('./assets/' + inspector);
+            const bytes = Uint8Array.from(atob(encoded), c=>c.charCodeAt(0));
+            const result = await Promise.race([inspectWordLayout(bytes, 1),new Promise((_,reject)=>setTimeout(()=>reject(Error('layout timeout')),20000))]);
+            const canvas=document.querySelector('f-office-docs')?.shadowRoot?.querySelector('canvas');
+            const ink=canvas?.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i,a)=>i%4===0 && v<160 && a[i+3]>0);
+            document.querySelector('.read-exit').click();
+            await new Promise(requestAnimationFrame);
+            const editor = document.querySelector('.editor-scroll .ProseMirror[contenteditable=true]')?.editor;
+            if (!editor || !ink || result.pageCount!==4 || !result.pageText || result.signatures.length!==4) return false;
+            editor.commands.insertContentAt(1,'未保存的排版验证');
+            const button = label => [...document.querySelectorAll('button')].find(b=>b.textContent.trim()===label);
+            button('视图').click();
+            await new Promise(requestAnimationFrame);
+            button('阅读视图').click();
+            for(let i=0;i<120;i++){
+              const reader=document.querySelector('f-office-docs')?.shadowRoot;
+              if(reader?.textContent.includes('未保存的排版验证'))return true;
+              await new Promise(resolve=>setTimeout(resolve,100));
+            }
+            throw Error('新内容未出现在阅读层');
+            """, arguments:["inspector":inspector,"encoded":data.base64EncodedString()], in:nil, contentWorld:.page)
+        XCTAssertEqual(result as? Bool, true)
+    }
+
     @MainActor func testWordArtGlyphBounds() async throws {
         let host = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).compactMap { $0.rootViewController as? WorkspaceController }.first)
         let fixture = try XCTUnwrap(Bundle(for: Self.self).url(forResource:"15-mixed-content",withExtension:"docx"))

@@ -145,3 +145,6 @@ input, textarea { font-size: max(16px, 1em); }
   height:auto; min-height:1em; line-height:normal;
 }
 .doc-textbox-editor { width:100%; }
+
+[data-ipad-module='docs'] .read-exit { min-height:44px; top:8px; right:12px; }
+[data-ipad-module='docs'] .word-layout-reader output { pointer-events:none; }

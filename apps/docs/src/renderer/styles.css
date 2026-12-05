@@ -8080,3 +8080,13 @@ tr > .page-gap-cut {
 @media print { .doc-formula-controls { display: none; } }
 
 .doc-page { isolation: isolate; }
+
+@media screen {
+  .app:has(.word-layout-reader) .status-bar,
+  .app:has(.word-layout-reader) .ai-dock,
+  .editor-area > .word-layout-hidden { display: none; }
+}
+.word-layout-reader { position: relative; flex: 1; min-height: 0; height: 100%; }
+.word-layout-host { height: 100%; }
+.word-layout-reader output { position: absolute; bottom: 12px; left: 16px; background: var(--surface); padding: 4px 10px; border-radius: 6px; }
+@media print { .word-layout-reader { display: none; } }
