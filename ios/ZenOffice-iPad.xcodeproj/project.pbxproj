@@ -217,6 +217,7 @@
 				BE3F4F8999B7726CB64F39E5 /* Sources */,
 				955B0E9057B9DD8FE72BDE6E /* Resources */,
 				614F5C1665DCF56AEB306E80 /* Frameworks */,
+				7A341BC95D4DCA20C03F917E /* Check release for bundled credentials */,
 			);
 			buildRules = (
 			);
@@ -312,6 +313,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		7A341BC95D4DCA20C03F917E /* Check release for bundled credentials */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Check release for bundled credentials";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$CONFIGURATION\" = \"Release\" ]; then\n  /usr/bin/python3 \"$SRCROOT/../tools/check-release-credentials.py\" \"$TARGET_BUILD_DIR/$WRAPPER_NAME\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		1279183C7AEDF2FEAD74379B /* Sources */ = {

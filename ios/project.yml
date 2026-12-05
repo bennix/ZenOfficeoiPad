@@ -44,6 +44,13 @@ targets:
         INFOPLIST_FILE: Native/Info.plist
         CODE_SIGN_ENTITLEMENTS: Native/ZenOffice.entitlements
         OTHER_LDFLAGS: $(inherited) -lc++ -liconv -lz
+    postBuildScripts:
+      - name: Check release for bundled credentials
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "$CONFIGURATION" = "Release" ]; then
+            /usr/bin/python3 "$SRCROOT/../tools/check-release-credentials.py" "$TARGET_BUILD_DIR/$WRAPPER_NAME"
+          fi
     scheme:
       testTargets:
         - ZenOffice-iPadTests
