@@ -4,6 +4,8 @@ import { buildRenderSlide } from '@genoffice/pptx-render'
 import { applyEditParagraphs } from '../../../apps/slides/src/main/edit-text'
 import { native, base64, unbase64, nativeFetch } from './transport'
 let opened: engine.OpenedPptx | undefined
+// Reuse the committed snapshot for undo on consecutive generated pages.
+let generatedSnapshot: Uint8Array | undefined
 let path = ''
 let width = 1100
 const undo: Uint8Array[] = [],
@@ -54,12 +56,16 @@ export async function slidesCall(
   args: any[],
 ): Promise<{ handled: boolean; value?: any }> {
   const done = (value: any) => ({ handled: true, value })
+  const snapshot = generatedSnapshot
+  if (channel !== 'slides:get-render-slides' && channel !== 'slides:get-slide-size') {
+    generatedSnapshot = undefined
+  }
   if (channel === 'slides:html-to-pptx') {
     const [pages, fit, mode = 'replace', at = 0, name] = args
     if (!Array.isArray(pages) || !pages.length) return done({ error: '没有可生成的页面' })
     try {
       if (!['append', 'replace', 'insert_at', 'replace_at'].includes(mode)) throw Error('未知页面操作')
-      const previous = opened ? await engine.savePptx(opened) : null
+      const previous = opened ? snapshot ?? await engine.savePptx(opened) : null
       const deck = previous && mode !== 'replace' ? await engine.openPptx(previous) : null
       let updated = deck
       const offset = deck?.deck.slides.length ?? 0
@@ -80,11 +86,13 @@ export async function slidesCall(
       }
       if (!updated) throw Error('没有可显示的页面')
       const destination = mode === 'replace' ? '' : path
-      const saved = await native('native:write-bytes', destination, (name || '演示文稿').replace(/\.pptx$/i, '') + '.pptx', await engine.savePptx(updated))
+      const bytes = await engine.savePptx(updated)
+      const saved = await native('native:write-bytes', destination, (name || '演示文稿').replace(/\.pptx$/i, '') + '.pptx', bytes)
       if (previous) remember(undo, previous)
       redo.length = 0
       opened = updated; path = saved.path; width = fit || width
       engine.commitSaved(opened)
+      if (bytes.byteLength <= 16 * 1024 * 1024) generatedSnapshot = bytes
       if (mode === 'replace_at' && pages.length === 1) {
         return done({ path, updatedSlide: render(at), imageFailures: failures.map(url => ({ page: at + 1, url })) })
       }
