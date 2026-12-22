@@ -4,6 +4,50 @@ import XCTest
 @testable import ZenOfficeiPad
 
 final class SlideRoundtripTests: XCTestCase {
+    @MainActor func testLocalTemplatePreviewAppendAndReopen() async throws {
+        let host = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).compactMap { $0.rootViewController as? WorkspaceController }.first)
+        let folder = host.store.root.appendingPathComponent("GordenPPT")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: folder.path), "Optional local template library")
+        host.newSession("slides")
+        let session = try XCTUnwrap(host.active)
+        let web = session.webView
+        for _ in 0..<150 {
+            if (try? await web.evaluateJavaScript("!!document.querySelector('.gorden-options img')")) as? Bool == true { break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        let output = try await web.callAsyncJavaScript("""
+          const api = window.slidesApi, g = api.gorden;
+          const templates = await g.list();
+          const images = [...document.querySelectorAll('.gorden-options img')].filter(img => img.naturalWidth > 0).length;
+          const item = templates.find(t => t.slug === 'minimal-business-summary') || templates[0];
+          if (!item) throw Error('Template list empty');
+          const pages = await g.layouts(item.slug);
+          const fill = (p, word) => ({slide:p.slide_number, texts:p.text_slots.map(()=>word)});
+          const first = await g.create(item.slug, 960, 'ZenOffice test', [fill(pages[0],'首页')]);
+          const second = await g.append(first.path, 1, fill(pages[1],'次页'));
+          const now = await api.getRenderSlides();
+          await g.finish(first.path);
+          const saved = await api.openPptxPath(first.path,960);
+          const content = slide => {
+            const text = [];
+            JSON.stringify(slide.nodes, (key, value) => {
+              if (key === 'text' && typeof value === 'string') text.push(value);
+              return value;
+            });
+            return text.join('');
+          };
+          const found = (slide, word) => content(slide).includes(word);
+          return {path:first.path, templates:templates.length, images,
+              immediate:first.slides.length===1 && found(first.slides[0],'首页') && found(second,'次页') && now.length===2,
+              restored:saved.slides.length===2 && found(saved.slides[0],'首页') && found(saved.slides[1],'次页')};
+          """, arguments: [:], in: nil, contentWorld: .page) as? [String: Any]
+        if let path = output?["path"] as? String { try? FileManager.default.removeItem(atPath: path) }
+        XCTAssertGreaterThan(output?["templates"] as? Int ?? 0, 0)
+        XCTAssertGreaterThan(output?["images"] as? Int ?? 0, 0)
+        XCTAssertEqual(output?["immediate"] as? Bool, true)
+        XCTAssertEqual(output?["restored"] as? Bool, true)
+    }
+
     func testBlankPresentationsHaveSeparateChats() throws {
         let first = "unsaved-" + UUID().uuidString
         let second = "unsaved-" + UUID().uuidString

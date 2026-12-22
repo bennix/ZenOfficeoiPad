@@ -3,6 +3,7 @@ import * as engine from '@genoffice/pptx-engine'
 import { buildRenderSlide } from '@genoffice/pptx-render'
 import { applyEditParagraphs } from '../../../apps/slides/src/main/edit-text'
 import { displaySlide } from '../../../apps/slides/src/main/gorden-display'
+import { buildGorden, prepareGordenSource, type Detail } from '../../../apps/slides/src/main/gorden-core'
 import { native, base64, unbase64, nativeFetch } from './transport'
 let opened: engine.OpenedPptx | undefined
 // Reuse the committed snapshot for undo on consecutive generated pages.
@@ -42,6 +43,7 @@ function result() {
   }
 }
 async function load(file: string | null, fit: number) {
+  liveDraft = undefined
   width = Math.max(300, Number(fit) || width)
   path = file ?? ''
   opened = await engine.openPptx(
@@ -51,6 +53,91 @@ async function load(file: string | null, fit: number) {
   redo.length = 0
   return result()
 }
+// Each iPad editor has its own WebView. Keep the source separate from the editable draft.
+type TemplateSource = Awaited<ReturnType<typeof prepareGordenSource>>
+let chosen: { slug: string; file: string } | undefined
+let prepared: { slug: string; bytes: Uint8Array; source: TemplateSource } | undefined
+let liveDraft: { deck: engine.OpenedPptx; path: string; source: TemplateSource } | undefined
+
+async function libraryAsset(slug: string, file: 'detail.json' | 'preview.png' | 'template.pptx') {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw Error('模板名称无效')
+  return new Uint8Array(await native('native:read-bytes', 'GordenPPT/' + slug + '/' + file))
+}
+
+async function prepareTemplate(slug: string) {
+  const custom = chosen?.slug === slug ? chosen : undefined
+  const bytes = custom
+    ? new Uint8Array(await native('native:read-bytes', custom.file))
+    : await libraryAsset(slug, 'template.pptx')
+  const detail: Detail | null = custom ? null :
+    JSON.parse(new TextDecoder().decode(await libraryAsset(slug, 'detail.json')))
+  return { slug, bytes, source: await prepareGordenSource(bytes, detail) }
+}
+
+async function templateCall(channel: string, args: any[]) {
+  const [slug] = args
+  if (channel === 'slides:gorden-list') return native('native:gorden-list')
+  if (channel === 'slides:gorden-preview')
+    return 'data:image/png;base64,' + base64(await libraryAsset(slug, 'preview.png'))
+  if (channel === 'slides:gorden-pick') {
+    const file: string | null = await native('native:gorden-pick')
+    if (!file) return null
+    if (!/\.pptx$/i.test(file)) throw Error('请选择 PPTX 模板')
+    const bytes = new Uint8Array(await native('native:read-bytes', file))
+    const count = (await engine.PackageArchive.open(bytes)).readPresentation().slidePaths.length
+    chosen = { file, slug: 'custom:' + crypto.randomUUID() }
+    return { slug: chosen.slug, name: file.split('/').pop()!.slice(0, -5), count }
+  }
+  if (channel === 'slides:gorden-layouts') {
+    prepared = await prepareTemplate(slug)
+    return prepared.source.pages
+  }
+  if (channel === 'slides:gorden-create') {
+    const [, fit, title, fills] = args
+    const previous = opened
+    const template = prepared && prepared.slug === slug ? prepared : await prepareTemplate(slug)
+    prepared = undefined
+    const bytes = fills
+      ? await buildGorden(template.bytes, fills, template.source.pages)
+      : template.bytes
+    const next = await engine.openPptx(bytes)
+    if (!next.deck.slides.length || (fills && next.deck.slides.length !== fills.length))
+      throw Error('模板页数不符')
+    const old = previous && await engine.savePptx(previous)
+    if (previous !== opened) throw Error('演示文稿已切换')
+    const name = String(title || '演示文稿').replace(/\.pptx$/i, '').slice(0, 140)
+    const saved = await native('native:write-bytes', '', name + '.pptx', bytes)
+    if (previous !== opened) throw Error('演示文稿已切换')
+    if (old) remember(undo, old)
+    redo.length = 0
+    opened = next
+    path = saved.path
+    width = fit || width
+    liveDraft = fills ? { deck: next, path, source: template.source } : undefined
+    return result()
+  }
+  if (!liveDraft || liveDraft.deck !== opened || liveDraft.path !== path || args[0] !== path)
+    throw Error('演示文稿已切换，已停止追加。')
+  if (channel === 'slides:gorden-append') {
+    const [, index, fill] = args
+    if (index !== opened.deck.slides.length || index < 1 || index >= 100)
+      throw Error('页数已改变，已停止追加。')
+    liveDraft.source.append(opened, fill)
+    return render(index)
+  }
+  if (channel === 'slides:gorden-finish') {
+    const draft = liveDraft
+    const bytes = await engine.savePptx(draft.deck)
+    if (draft !== liveDraft || draft.deck !== opened || path !== draft.path)
+      throw Error('演示文稿已切换，未覆盖文件。')
+    await native('native:write-bytes', draft.path, '', bytes)
+    engine.commitSaved(draft.deck)
+    if (draft === liveDraft) liveDraft = undefined
+    return null
+  }
+  throw Error('未知模板操作')
+}
+
 let pendingTransform: Promise<unknown> = Promise.resolve()
 export async function slidesCall(
   channel: string,
@@ -61,6 +148,7 @@ export async function slidesCall(
   if (channel !== 'slides:get-render-slides' && channel !== 'slides:get-slide-size') {
     generatedSnapshot = undefined
   }
+  if (channel.startsWith('slides:gorden-')) return done(await templateCall(channel, args))
   if (channel === 'slides:html-to-pptx') {
     const [pages, fit, mode = 'replace', at = 0, name] = args
     if (!Array.isArray(pages) || !pages.length) return done({ error: '没有可生成的页面' })

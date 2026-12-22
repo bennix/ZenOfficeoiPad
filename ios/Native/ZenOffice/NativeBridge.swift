@@ -52,6 +52,25 @@ final class NativeBridge: NSObject, WKScriptMessageHandler {
             host.updateIdleTimer()
             return NSNull()
         case "native:workbook": return try WorkbookEngine.call(dict(), store: store)
+        case "native:gorden-list":
+            // Personal template libraries are copied into Files / ZenOffice / GordenPPT.
+            let directory = try store.resolve("GordenPPT")
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+            var templates: [[String: Any]] = []
+            for slug in names.sorted() where slug.range(of: "^[a-z0-9][a-z0-9-]*$", options: .regularExpression) != nil {
+                let folder = "GordenPPT/" + slug + "/"
+                guard let data = try? store.read(folder + "detail.json"),
+                      let detail = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let name = detail["name"] as? String, let count = detail["slide_count"] as? Int,
+                      let file = try? store.resolve(folder + "template.pptx"),
+                      let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size >= 1024,
+                      let preview = try? store.resolve(folder + "preview.png"),
+                      FileManager.default.fileExists(atPath: preview.path) else { continue }
+                templates.append(["slug": slug, "name": name, "count": count])
+            }
+            return templates
+        case "native:gorden-pick":
+            return try await pick([UTType(filenameExtension: "pptx") ?? .data])?.path as Any? ?? NSNull()
         case "app:get-language": return UserDefaults.standard.string(forKey: "ui.language") ?? "zh"
         case "app:get-theme": return UserDefaults.standard.string(forKey: "ui.theme") ?? "system"
         case "ai:get-settings":

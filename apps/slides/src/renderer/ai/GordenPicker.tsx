@@ -53,9 +53,9 @@ export function GordenPicker({
     }
   }, [api, previewIds])
   useEffect(() => {
-    if (list.length) onChange(original ? null : selected)
-  }, [list, original, selected, onChange])
-  if (!list.length) return null
+    if (list.length || choice !== undefined) onChange(original ? null : selected)
+  }, [list, choice, original, selected, onChange])
+  if (!list.length && import.meta.env?.VITE_ZENOFFICE_TARGET !== 'ipad') return null
   const current = selected && !original ? selected : null
   return (
     <section className="gorden-picker" aria-label="Gorden PPT">
@@ -79,7 +79,7 @@ export function GordenPicker({
             }
           }}
         >
-          <option value="gorden">Gorden PPT{zh ? '（默认）' : ' (default)'}</option>
+          {!!list.length && <option value="gorden">Gorden PPT{zh ? '（默认）' : ' (default)'}</option>}
           <option value="custom">{zh ? '我的 PPTX 模板…' : 'My PPTX template…'}</option>
           <option value="original">{zh ? '原创设计' : 'Original design'}</option>
         </select>

@@ -95,6 +95,7 @@ export interface DeckAccess {
    * memory, never persisted or journaled.
    */
   onProgress?(event: DeckProgressEvent): void
+  paintPage?(): Promise<void>
   /** HTML→PPTX pipeline: several pages of HTML → generate editable native elements and replace/append the current deck. Returns total page count or an error.
    *  mode="insert_at" inserts a single HTML page at position insertAt (later pages shift) — used to re-insert failed pages at their original position.
    *  On pipeline failure it automatically falls back to element-level mode; fallbackReason explains why (ok is still true).
@@ -2792,6 +2793,8 @@ async function executeTool(
           for (const [i, page] of pages.entries()) {
             if (cancelled()) break
             progress('running', t('aiStagePageRunning', { n: i + 1, total }))
+            await access.paintPage?.()
+            if (cancelled()) break
             const layout = layoutFor(layouts, page, i, total)
             const r = await fillLayout(layout, { topic, context: pageContext, ...page },
               titles, i, access.gorden.write, signal)
@@ -2807,6 +2810,7 @@ async function executeTool(
         if (draft) {
           try {
             progress('running', '正在保存已生成的 ' + landed + ' 页…')
+            await access.paintPage?.()
             await access.gorden.finish(draft)
           } catch (e) {
             failure = '草稿保存失败，请手动另存。' + String(e)
@@ -3099,6 +3103,7 @@ async function executeTool(
                     : t('aiStageFinishing'),
                 pages: [...pageProgressItems],
               })
+              await access.paintPage?.()
             } else {
               landFailed.push(nextToLand)
               pageErrors[nextToLand] = t('aiErrLandFailed', { err: r.error ?? t('aiErrUnknown') })
@@ -3218,6 +3223,7 @@ async function executeTool(
               summary: t('aiStagePageRestored', { n: idx + 1 }),
               pages: [...pageProgressItems],
             })
+            await access.paintPage?.()
           } else {
             pageErrors[idx] = t('aiErrReinsertFailed', { err: r.error ?? t('aiErrUnknown') })
             pageProgressItems[idx] = {

@@ -903,6 +903,17 @@ export function AiPanel({
       return result.text
     }
     const access: DeckAccess = {
+      // Wait until WebKit has drawn both the slide and its matching progress update.
+      paintPage: async () => {
+        if (import.meta.env.VITE_ZENOFFICE_TARGET !== 'ipad' || document.hidden) return
+        await new Promise<void>((resolve) => {
+          const fallback = setTimeout(resolve, 150)
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            clearTimeout(fallback)
+            resolve()
+          }))
+        })
+      },
       gorden: window.slidesApi?.gorden && {
         choose: async topic => {
           if (!blank.current) return null
@@ -971,12 +982,6 @@ export function AiPanel({
                 ? res.imageFailures
                 : undefined
             applyDeckRef.current(res.slides, insertedIndex ?? appendedFrom)
-            if (import.meta.env.VITE_ZENOFFICE_TARGET === 'ipad' && !document.hidden) {
-              await new Promise<void>(resolve => {
-                const fallback = setTimeout(resolve, 150)
-                requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(fallback); resolve() }))
-              })
-            }
             // When the draft lands successfully, path is the real path; notify App to update the title bar
             if (res.path) onPathChangeRef.current?.(res.path)
             qcPagesRef.current = mergeQcPages(qcPagesRef.current, mode ?? 'replace', {
@@ -1622,6 +1627,13 @@ export function AiPanel({
     ])
     runStartedAtRef.current = Date.now()
     setBusy(true)
+    if (blank.current && import.meta.env.VITE_ZENOFFICE_TARGET === 'ipad') {
+      const waiting = lang.startsWith('zh') ? '正在处理请求…' : 'Preparing your response…'
+      onDeckProgressRef.current?.({
+        stage: 'plan', topic: shown, label: waiting, status: 'running',
+        done: 0, total: 0, summary: waiting,
+      })
+    }
     // Persist the user message (store display text + attachment metadata; loop.restore rebuilds model context on file reopen)
     persistMessage('user', shown, undefined, sentAtts)
     void collectImageAttachments(sentAtts)

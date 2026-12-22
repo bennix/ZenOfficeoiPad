@@ -40,6 +40,62 @@ private final class WaitingProtocol: URLProtocol {
 }
 
 final class AIStreamingTests: XCTestCase {
+    @MainActor func testTemplatePagesAppearBeforeTheNextAnswerAndSurviveStop() async throws {
+        let host = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).compactMap { $0.rootViewController as? WorkspaceController }.first)
+        let library = host.store.root.appendingPathComponent("GordenPPT")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: library.path), "Optional local template library")
+        let root = try XCTUnwrap(Bundle.main.url(forResource: "dist", withExtension: nil))
+        let session = EditorSession(module: "slides", path: nil, root: root)
+        session.bridge = NativeBridge(host: host, session: session)
+        session.bridge.testAiSettings = ["provider": "zenmux", "providers": ["zenmux": ["model":"mock", "apiKey":"test-only"]]]
+        session.webView.configuration.userContentController.add(session.bridge, name: "zenoffice")
+        host.sessions.append(session)
+        host.tabs.insertSegment(withTitle: "PPT", at: host.sessions.count - 1, animated: false)
+        host.active = session
+        session.webView.load(URLRequest(url: URL(string: "zenoffice://app/modules/slides/index.html")!))
+        for _ in 0..<150 {
+            if (try? await session.webView.evaluateJavaScript("!!document.querySelector('.gorden-options img')")) as? Bool == true { break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        let result = try await session.webView.callAsyncJavaScript("""
+            const api = window.slidesApi, wait = () => new Promise(r=>setTimeout(r,50));
+            const pages = ['春','夏','秋'].map(title=>({title,brief:title}));
+            const seen = [];
+            let path, finished, started = false;
+            const save = api.gorden.finish;
+            api.gorden.finish = async file => { path = file; await save(file); finished = true };
+            api.aiStream = async req => {
+              const send = (type,extra) => window.__iosEvent({channel:'ai:stream-chunk',args:[{requestId:req.requestId,type,...extra}]});
+              if (!started) {
+                started = true;
+                send('tool-call',{toolCall:{id:'seasons',name:'generate_deck',input:{topic:'季节',pages}}});
+              } else if (req.system.includes('Write final presentation copy')) {
+                const data = JSON.parse(req.messages[0].text);
+                const bar = document.querySelector('.deck-live-progress progress');
+                if (data.pageNumber > 1) {
+                  const active = document.querySelector('.thumb.active .thumb-num');
+                  seen.push([bar?.value,bar?.max,active?.textContent].join('/'));
+                }
+                if (data.pageNumber === 3) return true;
+                send('delta',{text: JSON.stringify({texts:data.slots.map(()=>data.page.title)})});
+              } else send('delta',{text:'完成'});
+              send('done',{}); return true;
+            };
+            const input = document.querySelector('[data-slides-ai-input]');
+            Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'制作三页季节演示');
+            input.dispatchEvent(new Event('input',{bubbles:true}));
+            await wait();
+            document.querySelector('.ai-panel .ai-send-btn').click();
+            for (let i=0; i<200 && seen.length<2 && !finished; i++) await wait();
+            document.querySelector('.ai-panel .ai-stop-btn')?.click();
+            for (let i=0; i<100 && !finished; i++) await wait();
+            const count = finished ? (await api.openPptxPath(path,960)).slides.length : 0;
+            return {seen,path,count,debug:document.querySelector('.ai-panel')?.innerText.slice(-140)};
+            """, arguments: [:], in: nil, contentWorld: .page) as? [String: Any]
+        if let path = result?["path"] as? String { try? FileManager.default.removeItem(atPath: path) }
+        XCTAssertEqual(result?["seen"] as? [String], ["1/3/1", "2/3/2"], String(describing: result?["debug"]))
+        XCTAssertEqual(result?["count"] as? Int, 2)
+    }
     @MainActor func testPptWaitingIndicatorCanCancelBeforeFirstByte() async throws {
         let host = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).compactMap { $0.rootViewController as? WorkspaceController }.first)
         let root = try XCTUnwrap(Bundle.main.url(forResource: "dist", withExtension: nil))
@@ -100,6 +156,7 @@ final class AIStreamingTests: XCTestCase {
             document.querySelector('.ai-panel .ai-send-btn').click();
             for(let i=0;i<100 && !document.querySelector('.ipad-ai-progress');i++) await new Promise(r=>setTimeout(r,100));
             const button = document.querySelector('.ipad-ppt-stop');
+            if (!document.querySelector('.deck-live-start')?.getBoundingClientRect().height) return 'missing live canvas';
             if (!button || !button.getBoundingClientRect().height) return 'missing inline stop: '+document.querySelector('.ai-panel')?.innerText.slice(-250);
             return 'ready';
             """, arguments: [:], in: nil, contentWorld: .page)
@@ -109,7 +166,7 @@ final class AIStreamingTests: XCTestCase {
         let finished = try await session.webView.callAsyncJavaScript("""
             document.querySelector('.ipad-ppt-stop').click();
             for(let i=0;i<40 && document.querySelector('.ai-panel .ai-stop-btn');i++) await new Promise(r=>setTimeout(r,100));
-            return document.querySelector('.ai-panel .ai-stop-btn,.ipad-ppt-stop,.ipad-ai-progress')?'still busy':'stopped';
+            return document.querySelector('.ai-panel .ai-stop-btn,.ipad-ppt-stop,.ipad-ai-progress,.deck-live-start')?'still busy':'stopped';
             """, arguments: [:], in: nil, contentWorld: .page)
         XCTAssertEqual(finished as? String, "stopped")
         for _ in 0..<20 where UIApplication.shared.isIdleTimerDisabled { try await Task.sleep(nanoseconds: 50_000_000) }

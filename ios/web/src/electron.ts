@@ -3,10 +3,6 @@ import { handleLocal } from './services'
 const removers = new WeakMap<Function, Map<string, () => void>>()
 export const contextBridge = {
   exposeInMainWorld(name: string, value: unknown) {
-    // The template picker requires the desktop library on disk.
-    if (name === 'slidesApi' && value && typeof value === 'object' && 'gorden' in value) {
-      value = { ...value, gorden: undefined }
-    }
     Object.defineProperty(window, name, { value, configurable: true })
   },
 }
