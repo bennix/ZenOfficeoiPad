@@ -84,7 +84,7 @@ await writeFile(
   join(output, 'build.json'),
   JSON.stringify(
     {
-      version: '0.6.109',
+      version: JSON.parse(await readFile(join(root, 'ios/package.json'), 'utf8')).version,
       target: 'ipad-landscape',
       modules: ['docs', 'sheets', 'slides', 'pdf', 'markdown', 'artflow'],
     },

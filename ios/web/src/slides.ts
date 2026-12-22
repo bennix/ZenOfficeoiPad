@@ -2,6 +2,7 @@ import { compileSlide } from './compile-slide'
 import * as engine from '@genoffice/pptx-engine'
 import { buildRenderSlide } from '@genoffice/pptx-render'
 import { applyEditParagraphs } from '../../../apps/slides/src/main/edit-text'
+import { displaySlide } from '../../../apps/slides/src/main/gorden-display'
 import { native, base64, unbase64, nativeFetch } from './transport'
 let opened: engine.OpenedPptx | undefined
 // Reuse the committed snapshot for undo on consecutive generated pages.
@@ -21,7 +22,7 @@ function render(index: number) {
   if (!opened) return null
   const slide = opened.deck.slides[index]
   if (!slide) return null
-  return buildRenderSlide(slide, opened.deck.size, {
+  return buildRenderSlide(displaySlide(opened, slide), opened.deck.size, {
     fitWidthPx: width,
     slideNo: index + 1,
     media: (ref) => {
