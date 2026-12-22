@@ -4,6 +4,25 @@ import XCTest
 @testable import ZenOfficeiPad
 
 final class SlideRoundtripTests: XCTestCase {
+    func testBlankPresentationsHaveSeparateChats() throws {
+        let first = "unsaved-" + UUID().uuidString
+        let second = "unsaved-" + UUID().uuidString
+        let file = "/Documents/" + UUID().uuidString + ".pptx"
+        let saved = LocalMemory.chatID(path: file, temporary: first)
+        defer {
+            for id in [first, second, saved] { UserDefaults.standard.removeObject(forKey: "chat." + id) }
+        }
+        XCTAssertEqual(LocalMemory.chatID(path: nil, temporary: first), first)
+        XCTAssertEqual(LocalMemory.chatID(path: "", temporary: first), first)
+        try LocalMemory.storeJSON([["role": "user", "text": "first deck"]], key: "chat." + first)
+        let fresh = LocalMemory.chatID(path: "", temporary: second)
+        XCTAssertEqual(fresh, second)
+        XCTAssertTrue(LocalMemory.messages(fresh).isEmpty)
+        try LocalMemory.storeJSON(LocalMemory.messages(first), key: "chat." + saved)
+        let reopened = LocalMemory.chatID(path: file, temporary: second)
+        XCTAssertEqual(LocalMemory.messages(reopened).first?["text"] as? String, "first deck")
+    }
+
     @MainActor func testNotesAndCommentsSurviveSaveAndReopen() async throws {
         let host = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).compactMap { $0.rootViewController as? WorkspaceController }.first)
         let root = try XCTUnwrap(Bundle.main.url(forResource: "dist", withExtension: nil))
@@ -15,17 +34,35 @@ final class SlideRoundtripTests: XCTestCase {
             if (try? await session.webView.evaluateJavaScript("typeof window.slidesApi?.newBlank === 'function'")) as? Bool == true { break }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
+        let firstID = "unsaved-" + UUID().uuidString
+        let secondID = "unsaved-" + UUID().uuidString
+        defer { UserDefaults.standard.removeObject(forKey: "chat." + firstID) }
         let result = try await session.webView.callAsyncJavaScript("""
-            const api = window.slidesApi;
-            await api.newBlank(900);
+            const api = window.slidesApi, chat = window.projectApi;
+            const first = await api.newBlank(900);
+            const ids = await chat.resolveChat({filePath:first.path, tempChatId:firstID});
+            await chat.appendChat({...ids, role:'user', text:'first deck'});
             await api.setNotes({slideIndex:0, text:'备注正文'});
             await api.addComment({slideIndex:0, text:'批注正文'});
             const saved = await api.save();
-            await api.openPptxPath(saved.path, 900);
-            return {path:saved.path, notes:await api.getNotes(0), comments:await api.getComments(0)};
-            """, arguments: [:], in: nil, contentWorld: .page) as? [String: Any]
+            await chat.rebindChat({tempChatId:ids.chatId, newFilePath:saved.path});
+            const second = await api.newBlank(900);
+            const fresh = await chat.resolveChat({filePath:second.path, tempChatId:secondID});
+            const blankHistory = await chat.loadChat(fresh);
+            const reopened = await api.openPptxPath(saved.path, 900);
+            const previous = await chat.resolveChat({filePath:reopened.path, tempChatId:secondID});
+            const history = await chat.loadChat(previous);
+            return {path:saved.path, notes:await api.getNotes(0), comments:await api.getComments(0),
+                    newChat:fresh.chatId, blankCount:blankHistory.length, savedText:history[0]?.text};
+            """, arguments: ["firstID": firstID, "secondID": secondID], in: nil, contentWorld: .page) as? [String: Any]
         let path = try XCTUnwrap(result?["path"] as? String)
-        defer { try? FileManager.default.removeItem(atPath: path) }
+        defer {
+            try? FileManager.default.removeItem(atPath: path)
+            UserDefaults.standard.removeObject(forKey: "chat." + LocalMemory.chatID(path: path, temporary: firstID))
+        }
+        XCTAssertEqual(result?["newChat"] as? String, secondID)
+        XCTAssertEqual(result?["blankCount"] as? Int, 0)
+        XCTAssertEqual(result?["savedText"] as? String, "first deck")
         XCTAssertEqual(result?["notes"] as? String, "备注正文")
         XCTAssertEqual((result?["comments"] as? [[String: Any]])?.first?["text"] as? String, "批注正文")
     }

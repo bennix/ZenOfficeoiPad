@@ -454,7 +454,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Native/Info.plist;
-				MARKETING_VERSION = 0.6.112;
+				MARKETING_VERSION = 0.6.113;
 				OTHER_LDFLAGS = "$(inherited) -lc++ -liconv -lz";
 				PRODUCT_BUNDLE_IDENTIFIER = com.genoffice.ipad;
 				PRODUCT_MODULE_NAME = ZenOfficeiPad;
@@ -515,7 +515,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Native/Info.plist;
-				MARKETING_VERSION = 0.6.112;
+				MARKETING_VERSION = 0.6.113;
 				OTHER_LDFLAGS = "$(inherited) -lc++ -liconv -lz";
 				PRODUCT_BUNDLE_IDENTIFIER = com.genoffice.ipad;
 				PRODUCT_MODULE_NAME = ZenOfficeiPad;

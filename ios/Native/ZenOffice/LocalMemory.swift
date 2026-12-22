@@ -18,7 +18,8 @@ enum LocalMemory {
         set { UserDefaults.standard.set(newValue, forKey: "knowledge.memories") }
     }
     static func chatID(path: String?, temporary: String) -> String {
-        guard let path else { return temporary }
+        // Blank decks send an empty path until the first save. Never share that history.
+        guard let path, !path.isEmpty else { return temporary }
         return SHA256.hash(data: Data(path.utf8)).map { String(format: "%02x", $0) }.joined()
     }
     static func messages(_ id: String) -> [[String: Any]] { storedValue("chat.\(id)") as? [[String: Any]] ?? [] }
